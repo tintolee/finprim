@@ -10,6 +10,10 @@ const IBAN_LENGTHS: Record<string, number> = {
   MC: 27, MD: 24, ME: 22, NL: 18, NO: 15, PK: 24, PS: 29, PL: 28,
   PT: 25, QA: 29, RO: 24, SM: 27, SA: 24, RS: 22, SK: 24, SI: 19,
   ES: 24, SE: 24, CH: 21, TN: 24, TR: 26, AE: 23, GB: 22, VG: 24,
+  BI: 27, BY: 28, DJ: 27, EG: 29, FK: 18, FO: 18, GL: 18, HN: 28,
+  IQ: 23, LC: 32, LY: 25, MN: 20, NI: 28, OM: 23, RU: 33, SC: 31,
+  SD: 18, SO: 23, ST: 25, SV: 28, TL: 23, UA: 29, VA: 22, XK: 20,
+  YE: 30,
 }
 
 const LETTER_A = 'A'.codePointAt(0)!

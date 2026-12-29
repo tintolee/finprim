@@ -79,3 +79,21 @@ describe('validateIBAN', () => {
     if (!result.valid) expect(result.error).toContain('exceed')
   })
 })
+
+describe('validateIBAN SWIFT registry countries (issue #7)', () => {
+  const examples = [
+    'UA213223130000026007233566001',
+    'VA59001123000012345678',
+    'BY86AKBB10100000002966000000',
+    'EG800002000156789012345180002',
+    'RU0204452560040702810412345678901',
+    'SC74MCBL01031234567890123456USD',
+    'LC14BOSL123456789012345678901234',
+  ]
+
+  for (const iban of examples) {
+    it(`accepts ${iban}`, () => {
+      expect(validateIBAN(iban).valid).toBe(true)
+    })
+  }
+})
