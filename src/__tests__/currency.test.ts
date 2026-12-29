@@ -94,3 +94,28 @@ describe('parseMoney', () => {
     expect(result.valid).toBe(false)
   })
 })
+
+describe('parseMoney locale formats (issue #7)', () => {
+  const cases: Array<[string, number]> = [
+    [formatCurrency(12.5, 'EUR'), 12.5],
+    [formatCurrency(1234.56, 'EUR'), 1234.56],
+    [formatCurrency(1234.56, 'EUR', 'fr-FR'), 1234.56],
+    [formatCurrency(1234.56, 'CHF'), 1234.56],
+    ['1.000,50 €', 1000.5],
+    ["CHF 1'234.56", 1234.56],
+  ]
+
+  for (const [input, amount] of cases) {
+    it(`parses ${JSON.stringify(input)} as ${amount}`, () => {
+      const result = parseMoney(input)
+      expect(result.valid).toBe(true)
+      if (result.valid) expect(result.amount).toBe(amount)
+    })
+  }
+
+  it('still parses English-style amounts', () => {
+    const result = parseMoney('£1,000.50')
+    expect(result.valid).toBe(true)
+    if (result.valid) expect(result.amount).toBe(1000.5)
+  })
+})

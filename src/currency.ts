@@ -61,6 +61,44 @@ export function formatCurrency(
   }).format(amount)
 }
 
+// Grouping separators that are never used as a decimal separator
+const GROUPING_ONLY = /[\s\u00a0\u202f'\u2019]/g
+
+/**
+ * Normalises locale-formatted amounts to a plain `1234.56` form.
+ * Handles both `1,234.56` (en) and `1.234,56` / `1 234,56` / `1'234.56` styles.
+ */
+function normaliseAmount(input: string): string {
+  const s = input.replace(GROUPING_ONLY, '')
+  const lastComma = s.lastIndexOf(',')
+  const lastDot = s.lastIndexOf('.')
+
+  if (lastComma !== -1 && lastDot !== -1) {
+    // The rightmost separator is the decimal separator
+    return lastComma > lastDot
+      ? s.replace(/\./g, '').replace(',', '.')
+      : s.replace(/,/g, '')
+  }
+
+  if (lastComma !== -1) {
+    const commaCount = s.split(',').length - 1
+    const digitsAfter = s.length - lastComma - 1
+    // `1,234` or `1,234,567`: comma is a thousands separator (existing behaviour)
+    if (commaCount > 1 || digitsAfter === 3) {
+      return s.replace(/,/g, '')
+    }
+    // `12,50`: comma is the decimal separator
+    return s.replace(',', '.')
+  }
+
+  if (lastDot !== -1 && s.split('.').length - 1 > 1) {
+    // `1.234.567`: dots are thousands separators
+    return s.replace(/\./g, '')
+  }
+
+  return s
+}
+
 export function parseMoney(input: string): MoneyResult {
   const guarded = guardStringInput(input)
   if (!guarded.ok) return { valid: false, error: guarded.error }
@@ -80,8 +118,7 @@ export function parseMoney(input: string): MoneyResult {
     return { valid: false, error: 'Could not detect currency from input. Expected a symbol like £, €, $, ¥' }
   }
 
-  const normalised = cleaned.replace(/,/g, '')
-  const amount = Number.parseFloat(normalised)
+  const amount = Number.parseFloat(normaliseAmount(cleaned))
 
   if (Number.isNaN(amount)) {
     return { valid: false, error: `Could not parse amount from: "${cleaned}"` }
